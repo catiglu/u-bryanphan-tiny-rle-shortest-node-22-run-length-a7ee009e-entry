@@ -4,22 +4,35 @@
 
 # Tiny RLE (Node 22)
 
-make.fun bounty entry: run-length encode uppercase ASCII lines.
+Entry for the make.fun bounty **Tiny RLE: Shortest Node 22 Run-Length Encoder
+Wins**. The program run-length encodes lines of capital letters: every maximal
+run of one letter is written as its decimal length followed by the letter.
 
-Each maximal run of one letter becomes its decimal length then the letter:
-`AAABBC` -> `3A2B1C`, `K` -> `1K`, `AABAA` -> `2A1B2A`. Runs never cross a line
-boundary, so 10,000 `Z`s stay one run: `10000Z`.
+- `AAABBC` → `3A2B1C`
+- `K` → `1K`
+- `AABAA` → `2A1B2A`
+- Ten thousand `Z`s stay a single run → `10000Z`
 
-## Run
+## How it runs
 
-Node.js 22 runs `main.ts` from the repo root once per test: it reads the single
-`/input/<id>.in` and writes `/output/<id>.out`. Node built-ins only, no deps.
+The grader executes `node main.ts` from the repository root once per test case.
+`main.ts` finds the only file in `/input`, reads it, and writes the encoded
+answer to `/output` with the same id. Line 1 of the input is the case count `T`
+(1–100); each of the next `T` lines holds one non-empty uppercase ASCII string
+(1–10000 characters). The answer is exactly `T` lines, one encoding per input
+line, in order. Only Node.js built-ins are used — no dependencies, no network.
 
-Local check: `MAKEFUN_INPUT_DIR=examples/input MAKEFUN_OUTPUT_DIR=out node main.ts`
+To try it locally against the kit's examples:
+
+```sh
+MAKEFUN_INPUT_DIR=examples/input MAKEFUN_OUTPUT_DIR=out node main.ts
+```
 
 ## Implementation
 
-`/(.)\1*/g` matches each maximal run and the replacement emits `run.length + run[0]`.
-Line 1 gives the count `T`; the next `T` lines are encoded in order.
+A single linear scan per line finds run boundaries: whenever the current
+character differs from the run's first character (or the line ends), the run's
+length and its letter are appended. Runs never cross line boundaries, and a
+trailing carriage return is tolerated so CRLF inputs encode identically.
 
-MIT, see [LICENSE](LICENSE).
+MIT licensed — see [LICENSE](LICENSE).
